@@ -34,7 +34,7 @@ public class PlaceRepository {
     }
 
     public List<Place> findByCity(String city) {
-        return jdbc.query("select * from places where city = ? order by popularity desc, id", MAPPER, city);
+        return jdbc.query("select * from places where lower(city) = lower(?) order by popularity desc, id", MAPPER, city);
     }
 
     public Optional<Place> findById(int id) {
