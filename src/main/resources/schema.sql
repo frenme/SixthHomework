@@ -12,3 +12,12 @@ create table if not exists places (
 );
 
 create unique index if not exists places_title_city on places (title, city);
+
+create table if not exists swipes (
+    id serial primary key,
+    device_id varchar(64) not null,
+    place_id int not null references places (id),
+    liked boolean not null,
+    created_at timestamp not null default now(),
+    unique (device_id, place_id)
+);
