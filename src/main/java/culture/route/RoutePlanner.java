@@ -9,14 +9,44 @@ public final class RoutePlanner {
     private RoutePlanner() {
     }
 
-    public static List<Place> order(List<Place> places) {
+    public static Place pickStart(List<Place> places, Double lat, Double lon) {
+        Place best = places.get(0);
+        if (lat != null && lon != null) {
+            double bestDist = Geo.meters(lat, lon, best.getLat(), best.getLon());
+            for (Place p : places) {
+                double d = Geo.meters(lat, lon, p.getLat(), p.getLon());
+                if (d < bestDist) {
+                    best = p;
+                    bestDist = d;
+                }
+            }
+            return best;
+        }
+        double cLat = 0;
+        double cLon = 0;
+        for (Place p : places) {
+            cLat += p.getLat();
+            cLon += p.getLon();
+        }
+        cLat /= places.size();
+        cLon /= places.size();
+        double bestDist = Geo.meters(cLat, cLon, best.getLat(), best.getLon());
+        for (Place p : places) {
+            double d = Geo.meters(cLat, cLon, p.getLat(), p.getLon());
+            if (d > bestDist) {
+                best = p;
+                bestDist = d;
+            }
+        }
+        return best;
+    }
+
+    public static List<Place> order(List<Place> places, Place start) {
         List<Place> left = new ArrayList<>(places);
         List<Place> out = new ArrayList<>();
-        if (left.isEmpty()) {
-            return out;
-        }
-        Place cur = left.remove(0);
-        out.add(cur);
+        left.remove(start);
+        out.add(start);
+        Place cur = start;
         while (!left.isEmpty()) {
             Place best = left.get(0);
             double bestDist = Geo.meters(cur, best);
@@ -34,13 +64,16 @@ public final class RoutePlanner {
         return out;
     }
 
-    public static RouteResponse plan(List<Place> places, int minutes) {
+    public static RouteResponse plan(List<Place> places, int minutes, Double lat, Double lon) {
         List<Stop> stops = new ArrayList<>();
         List<Place> skipped = new ArrayList<>();
+        if (places.isEmpty()) {
+            return new RouteResponse(stops, 0, 0, skipped);
+        }
         int used = 0;
         int walkTotal = 0;
         Place prev = null;
-        for (Place p : order(places)) {
+        for (Place p : order(places, pickStart(places, lat, lon))) {
             int walk = prev == null ? 0 : Geo.walkMinutes(Geo.meters(prev, p));
             int need = walk + p.getVisitMinutes();
             if (!stops.isEmpty() && used + need > minutes) {

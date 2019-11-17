@@ -19,7 +19,23 @@ public class RoutePlannerTest {
         Place a = at(1, 37.0, 60);
         Place b = at(2, 37.01, 60);
         Place c = at(3, 37.02, 60);
-        assertEquals(Arrays.asList(a, b, c), RoutePlanner.order(Arrays.asList(a, c, b)));
+        assertEquals(Arrays.asList(a, b, c), RoutePlanner.order(Arrays.asList(a, c, b), a));
+    }
+
+    @Test
+    public void startsFromFarEndWithoutLocation() {
+        Place a = at(1, 37.0, 60);
+        Place b = at(2, 37.01, 60);
+        Place c = at(3, 37.03, 60);
+        assertEquals(c, RoutePlanner.pickStart(Arrays.asList(a, b, c), null, null));
+    }
+
+    @Test
+    public void startsNearUserLocation() {
+        Place a = at(1, 37.0, 60);
+        Place b = at(2, 37.01, 60);
+        Place c = at(3, 37.03, 60);
+        assertEquals(a, RoutePlanner.pickStart(Arrays.asList(c, b, a), 55.0, 36.99));
     }
 
     @Test
@@ -27,7 +43,7 @@ public class RoutePlannerTest {
         Place a = at(1, 37.0, 60);
         Place b = at(2, 37.01, 60);
         Place c = at(3, 37.02, 60);
-        RouteResponse r = RoutePlanner.plan(Arrays.asList(a, b, c), 150);
+        RouteResponse r = RoutePlanner.plan(Arrays.asList(a, b, c), 150, null, null);
         assertEquals(2, r.getStops().size());
         assertEquals(1, r.getSkipped().size());
         assertEquals(128, r.getTotalMinutes());
@@ -36,13 +52,13 @@ public class RoutePlannerTest {
 
     @Test
     public void keepsFirstStopEvenIfLong() {
-        RouteResponse r = RoutePlanner.plan(Arrays.asList(at(1, 37.0, 300)), 60);
+        RouteResponse r = RoutePlanner.plan(Arrays.asList(at(1, 37.0, 300)), 60, null, null);
         assertEquals(1, r.getStops().size());
         assertEquals(300, r.getTotalMinutes());
     }
 
     @Test
     public void emptyStaysEmpty() {
-        assertTrue(RoutePlanner.order(Collections.<Place>emptyList()).isEmpty());
+        assertTrue(RoutePlanner.plan(Collections.<Place>emptyList(), 60, null, null).getStops().isEmpty());
     }
 }

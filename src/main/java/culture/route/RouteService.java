@@ -18,8 +18,8 @@ public class RouteService {
         this.swipes = swipes;
     }
 
-    public RouteResponse build(String deviceId, String city, int hours) {
-        return RoutePlanner.plan(likedInCity(deviceId, city), hours * 60);
+    public RouteResponse build(String deviceId, String city, int hours, Double lat, Double lon) {
+        return RoutePlanner.plan(likedInCity(deviceId, city), hours * 60, lat, lon);
     }
 
     private List<Place> likedInCity(String deviceId, String city) {

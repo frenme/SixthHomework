@@ -16,7 +16,9 @@ public class RouteController {
     @GetMapping("/api/route")
     public RouteResponse route(@RequestHeader("X-Device-Id") String deviceId,
                                @RequestParam String city,
-                               @RequestParam(defaultValue = "4") int hours) {
-        return routes.build(deviceId, city, hours);
+                               @RequestParam(defaultValue = "4") int hours,
+                               @RequestParam(required = false) Double lat,
+                               @RequestParam(required = false) Double lon) {
+        return routes.build(deviceId, city, hours, lat, lon);
     }
 }
