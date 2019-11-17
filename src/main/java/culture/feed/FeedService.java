@@ -6,6 +6,7 @@ import culture.swipe.SeenStore;
 import culture.swipe.SwipeRepository;
 import org.springframework.stereotype.Service;
 
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -25,8 +26,10 @@ public class FeedService {
 
     public List<Place> next(String deviceId, String city, int limit) {
         Set<Integer> seen = seenIds(deviceId);
+        TasteProfile taste = TasteProfile.of(places.findByIds(swipes.likedIds(deviceId)));
         return places.findByCity(city).stream()
                 .filter(p -> !seen.contains(p.getId()))
+                .sorted(Comparator.comparingDouble(taste::score).reversed())
                 .limit(limit)
                 .collect(Collectors.toList());
     }
