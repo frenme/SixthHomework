@@ -1,0 +1,22 @@
+package culture.route;
+
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+public class RouteController {
+    private final RouteService routes;
+
+    public RouteController(RouteService routes) {
+        this.routes = routes;
+    }
+
+    @GetMapping("/api/route")
+    public RouteResponse route(@RequestHeader("X-Device-Id") String deviceId,
+                               @RequestParam String city,
+                               @RequestParam(defaultValue = "4") int hours) {
+        return routes.build(deviceId, city, hours);
+    }
+}

@@ -23,6 +23,25 @@ public class RoutePlannerTest {
     }
 
     @Test
+    public void dropsStopsOverBudget() {
+        Place a = at(1, 37.0, 60);
+        Place b = at(2, 37.01, 60);
+        Place c = at(3, 37.02, 60);
+        RouteResponse r = RoutePlanner.plan(Arrays.asList(a, b, c), 150);
+        assertEquals(2, r.getStops().size());
+        assertEquals(1, r.getSkipped().size());
+        assertEquals(128, r.getTotalMinutes());
+        assertEquals(8, r.getWalkMinutes());
+    }
+
+    @Test
+    public void keepsFirstStopEvenIfLong() {
+        RouteResponse r = RoutePlanner.plan(Arrays.asList(at(1, 37.0, 300)), 60);
+        assertEquals(1, r.getStops().size());
+        assertEquals(300, r.getTotalMinutes());
+    }
+
+    @Test
     public void emptyStaysEmpty() {
         assertTrue(RoutePlanner.order(Collections.<Place>emptyList()).isEmpty());
     }
