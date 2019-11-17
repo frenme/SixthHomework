@@ -1,5 +1,7 @@
 package culture.route;
 
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -14,11 +16,12 @@ public class RouteController {
     }
 
     @GetMapping("/api/route")
-    public RouteResponse route(@RequestHeader("X-Device-Id") String deviceId,
-                               @RequestParam String city,
-                               @RequestParam(defaultValue = "4") int hours,
-                               @RequestParam(required = false) Double lat,
-                               @RequestParam(required = false) Double lon) {
-        return routes.build(deviceId, city, hours, lat, lon);
+    public ResponseEntity<String> route(@RequestHeader("X-Device-Id") String deviceId,
+                                        @RequestParam String city,
+                                        @RequestParam(defaultValue = "4") int hours,
+                                        @RequestParam(required = false) Double lat,
+                                        @RequestParam(required = false) Double lon) {
+        String json = routes.buildJson(deviceId, city, hours, lat, lon);
+        return ResponseEntity.ok().contentType(MediaType.APPLICATION_JSON).body(json);
     }
 }
