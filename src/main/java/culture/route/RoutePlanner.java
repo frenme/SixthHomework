@@ -68,7 +68,7 @@ public final class RoutePlanner {
         List<Stop> stops = new ArrayList<>();
         List<Place> skipped = new ArrayList<>();
         if (places.isEmpty()) {
-            return new RouteResponse(stops, 0, 0, skipped);
+            return new RouteResponse(stops, 0, 0, skipped, new ArrayList<>());
         }
         int used = 0;
         int walkTotal = 0;
@@ -85,6 +85,6 @@ public final class RoutePlanner {
             walkTotal += walk;
             prev = p;
         }
-        return new RouteResponse(stops, used, walkTotal, skipped);
+        return new RouteResponse(stops, used, walkTotal, skipped, new ArrayList<>());
     }
 }
