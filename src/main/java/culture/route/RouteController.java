@@ -1,5 +1,6 @@
 package culture.route;
 
+import culture.web.Devices;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -21,7 +22,8 @@ public class RouteController {
                                         @RequestParam(defaultValue = "4") int hours,
                                         @RequestParam(required = false) Double lat,
                                         @RequestParam(required = false) Double lon) {
-        String json = routes.buildJson(deviceId, city, hours, lat, lon);
+        Devices.check(deviceId);
+        String json = routes.buildJson(deviceId, city, Math.max(1, Math.min(hours, 24)), lat, lon);
         return ResponseEntity.ok().contentType(MediaType.APPLICATION_JSON).body(json);
     }
 }
