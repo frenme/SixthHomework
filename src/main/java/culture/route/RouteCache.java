@@ -25,6 +25,15 @@ public class RouteCache {
         redis.expire(setKey, 1, TimeUnit.HOURS);
     }
 
+    public void clear(String deviceId) {
+        String setKey = setKey(deviceId);
+        Set<String> keys = redis.opsForSet().members(setKey);
+        if (keys != null && !keys.isEmpty()) {
+            redis.delete(keys);
+        }
+        redis.delete(setKey);
+    }
+
     private String setKey(String deviceId) {
         return "routekeys:" + deviceId;
     }
